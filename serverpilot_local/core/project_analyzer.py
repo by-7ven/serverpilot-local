@@ -625,6 +625,11 @@ def analyze_project(
             package,
         )
     profiles = _launch_profiles(project, package, analysis.framework)
+    if profiles and analysis.framework in {"Projet web", "Site HTML"}:
+        # Pas de framework reconnu mais un script « node … » : c'est un serveur Node.
+        scripts = package.get("scripts") if isinstance(package.get("scripts"), dict) else {}
+        if any(str(scripts.get(name, "")).strip().startswith("node ") for name in ("dev", "start")):
+            analysis = replace(analysis, framework="Node.js")
     if profiles and analysis.state == ProjectState.UNKNOWN:
         # Pas de version statique, mais un script de lancement : c'est un
         # serveur (Node, Vite…) que ServerPilot sait démarrer directement.

@@ -16,7 +16,7 @@ from typing import Callable
 from .models import ProjectAnalysis, utc_now
 
 
-CACHE_VERSION = 3
+CACHE_VERSION = 4
 MAX_SIGNATURE_FILES = 5_000
 EXCLUDED_DIRECTORIES = frozenset(
     {

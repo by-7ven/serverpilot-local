@@ -256,3 +256,11 @@ def test_node_server_diagnostic_says_it_can_be_launched(tmp_path: Path, monkeypa
 
     assert "npm run dev" in analysis.diagnostic
     assert "pas encore pris en charge" not in analysis.diagnostic
+
+
+def test_plain_node_server_is_labelled_node(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(project_analyzer, "_resolve_executable", lambda name: f"/usr/local/bin/{name}")
+    (tmp_path / "package.json").write_text(
+        json.dumps({"scripts": {"start": "node server.mjs"}}), encoding="utf-8"
+    )
+    assert analyze_project(tmp_path).framework == "Node.js"

@@ -3054,7 +3054,8 @@ class MainWindow(QMainWindow):
                 value(count_active, "status", "running")
             ).lower() == "running"
             if not count_active_is_healthy and not (
-                count_active is None and count_state == "ready"
+                count_active is None
+                and (count_state == "ready" or bool(value(count_analysis, "launch_profiles", ())))
             ):
                 attention_count += 1
         for entry in entries:
@@ -3092,7 +3093,8 @@ class MainWindow(QMainWindow):
             if self.project_filter == "online" and active is None:
                 continue
             if self.project_filter == "attention":
-                if active_is_healthy or (active is None and current_state == "ready"):
+                launchable = current_state == "ready" or bool(value(analysis, "launch_profiles", ()))
+                if active_is_healthy or (active is None and launchable):
                     continue
             visible_entries.append((entry, path, analysis, active))
 
