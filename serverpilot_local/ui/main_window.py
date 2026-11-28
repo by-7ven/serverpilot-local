@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-from PySide6.QtCore import QCoreApplication, QSize, QTimer, Qt, QUrl, Signal
+from PySide6.QtCore import QCoreApplication, QSize, QThread, QTimer, Qt, QUrl, Signal
 from PySide6.QtGui import QAction, QCloseEvent, QDesktopServices, QGuiApplication, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QCheckBox,
@@ -287,6 +287,9 @@ class MainWindow(QMainWindow):
         self.resize(1220, 780)
         self.setStyleSheet(APP_STYLESHEET)
         self._build_ui()
+        application = QCoreApplication.instance()
+        if application is not None:
+            application.aboutToQuit.connect(self._stop_background_threads)
         self.setAcceptDrops(True)
         self._install_shortcuts()
 
@@ -5632,6 +5635,33 @@ class MainWindow(QMainWindow):
         self.previews_button.setText("Créer les aperçus manquants")
         self.statusBar().showMessage("Aperçus créés.", 6000)
         self.refresh_all()
+
+    def _stop_background_threads(self) -> None:
+        """Dernier filet avant de quitter, quelle que soit la façon (Dock, macOS…).
+
+        Qt arrête brutalement l'app si un QThread est détruit pendant qu'il tourne :
+        on demande à chaque tâche de s'interrompre, puis on l'attend un peu.
+        """
+        self._closing = True
+        try:
+            threads = [thread for thread in self.findChildren(QThread) if thread.isRunning()]
+        except RuntimeError:
+            return
+        for thread in threads:
+            for stopper in ("requestInterruption", "request_cancel"):
+                method = getattr(thread, stopper, None)
+                if callable(method):
+                    try:
+                        method()
+                    except RuntimeError:
+                        pass
+        for thread in threads:
+            try:
+                if not thread.wait(3000):
+                    thread.terminate()
+                    thread.wait(1000)
+            except RuntimeError:
+                pass
 
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802
         if self._closing:

@@ -82,8 +82,8 @@ app = BUNDLE(
     info_plist={
         "CFBundleDisplayName": "ServerPilot Local",
         "CFBundleName": "ServerPilot Local",
-        "CFBundleShortVersionString": "1.12.0",
-        "CFBundleVersion": "41",
+        "CFBundleShortVersionString": "1.12.1",
+        "CFBundleVersion": "42",
         "LSApplicationCategoryType": "public.app-category.developer-tools",
         "LSBackgroundOnly": False,
         "NSHighResolutionCapable": True,

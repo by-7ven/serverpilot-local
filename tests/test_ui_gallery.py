@@ -176,3 +176,37 @@ def test_sidebar_spaces_filter_the_gallery(tmp_path: Path) -> None:
     window.show_workspace_projects(None)
     flush()
     assert {Path(card.path).name for card in window.findChildren(ProjectCard)} == {"alpha", "beta"}
+
+
+def test_menu_actions_run_after_the_menu_closes(tmp_path: Path) -> None:
+    from PySide6.QtWidgets import QToolButton
+
+    window = make_window(tmp_path)
+    window._fill_projects()
+    flush()
+    card = window.findChildren(ProjectCard)[0]
+    received: list[str] = []
+    card.finder_requested.connect(received.append)
+    menu = card.findChild(QToolButton, "MoreButton").menu()
+    action = next(a for a in menu.actions() if a.text() == "Afficher dans Finder")
+    action.trigger()
+    assert received == []  # rien pendant le clic : le menu peut finir son travail
+    flush()
+    assert received == [card.path]
+
+
+def test_background_threads_are_stopped_before_quitting(tmp_path: Path) -> None:
+    import time as _time
+
+    from PySide6.QtCore import QThread
+
+    class Slow(QThread):
+        def run(self) -> None:
+            while not self.isInterruptionRequested():
+                _time.sleep(0.01)
+
+    window = make_window(tmp_path)
+    worker = Slow(window)
+    worker.start()
+    window._stop_background_threads()
+    assert not worker.isRunning()

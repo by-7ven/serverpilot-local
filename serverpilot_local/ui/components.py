@@ -881,9 +881,9 @@ class ServerCard(QFrame):
         menu_button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         menu = QMenu(menu_button)
         copy_action = menu.addAction("Copier l'adresse")
-        copy_action.triggered.connect(lambda: self.copy_requested.emit(self.server_id))
+        copy_action.triggered.connect(lambda: defer(self, lambda: self.copy_requested.emit(self.server_id)))
         logs_action = menu.addAction("Afficher le journal")
-        logs_action.triggered.connect(lambda: self.logs_requested.emit(self.server_id))
+        logs_action.triggered.connect(lambda: defer(self, lambda: self.logs_requested.emit(self.server_id)))
         mobile_action = menu.addAction(
             "Gérer l'aperçu sur téléphone" if lan_shared else "Aperçu sur téléphone"
         )
@@ -893,15 +893,15 @@ class ServerCard(QFrame):
             mobile_action.setToolTip(
                 "Disponible uniquement pour les sites statiques dans cette version"
             )
-        mobile_action.triggered.connect(lambda: self.mobile_requested.emit(self.server_id))
+        mobile_action.triggered.connect(lambda: defer(self, lambda: self.mobile_requested.emit(self.server_id)))
         remote_action = menu.addAction(
             "Gérer le partage Internet"
             if internet_shared
             else "Partager sur Internet"
         )
-        remote_action.triggered.connect(lambda: self.remote_requested.emit(self.server_id))
+        remote_action.triggered.connect(lambda: defer(self, lambda: self.remote_requested.emit(self.server_id)))
         finder_action = menu.addAction("Afficher dans Finder")
-        finder_action.triggered.connect(lambda: self.finder_requested.emit(self.server_id))
+        finder_action.triggered.connect(lambda: defer(self, lambda: self.finder_requested.emit(self.server_id)))
         menu_button.setMenu(menu)
         bottom.addWidget(menu_button)
 
@@ -1395,6 +1395,17 @@ class RemoteShareActionThread(QThread):
         self.completed.emit(True, result, "")
 
 
+def defer(owner: QObject, callback: Callable[[], None]) -> None:
+    """Exécute une action de menu juste après la fermeture du menu.
+
+    Une action peut rafraîchir la liste (ou ouvrir une boîte de dialogue) et
+    détruire la ligne qui porte le menu. Si c'est fait pendant le clic, Qt
+    plante dans QMenu::mouseReleaseEvent. Avec un délai nul, le menu a fini
+    son travail ; et si la ligne a disparu entre-temps, l'action est annulée.
+    """
+    QTimer.singleShot(0, owner, callback)
+
+
 class PreviewNotifier(QObject):
     """Relaie vers l'interface la fin d'une capture faite dans un thread Python."""
 
@@ -1656,33 +1667,33 @@ class ProjectRow(QFrame):
             else "Lancer puis partager"
         )
         remote.setEnabled(bool(self.path) and not analyzing)
-        remote.triggered.connect(lambda: self.remote_requested.emit(self.path))
+        remote.triggered.connect(lambda: defer(self, lambda: self.remote_requested.emit(self.path)))
         rebuild = menu.addAction("Reconstruire puis relancer")
         rebuild.setEnabled(bool(value(analysis, "build_command", None)))
-        rebuild.triggered.connect(lambda: self.rebuild_requested.emit(self.path))
+        rebuild.triggered.connect(lambda: defer(self, lambda: self.rebuild_requested.emit(self.path)))
         configure = menu.addAction("Configurer le lancement")
         configure.setEnabled(Path(self.path).is_dir())
-        configure.triggered.connect(lambda: self.configure_requested.emit(self.path))
+        configure.triggered.connect(lambda: defer(self, lambda: self.configure_requested.emit(self.path)))
         finder = menu.addAction("Afficher dans Finder")
         finder.setEnabled(bool(self.path))
-        finder.triggered.connect(lambda: self.finder_requested.emit(self.path))
+        finder.triggered.connect(lambda: defer(self, lambda: self.finder_requested.emit(self.path)))
         diagnostic = menu.addAction("Voir le diagnostic")
         diagnostic.setEnabled(analysis is not None)
-        diagnostic.triggered.connect(lambda: self.diagnostic_requested.emit(self.path))
+        diagnostic.triggered.connect(lambda: defer(self, lambda: self.diagnostic_requested.emit(self.path)))
         changes = menu.addAction("Vérifier les changements")
         changes.setEnabled(Path(self.path).is_dir())
-        changes.triggered.connect(lambda: self.changes_requested.emit(self.path))
+        changes.triggered.connect(lambda: defer(self, lambda: self.changes_requested.emit(self.path)))
         reanalyze = menu.addAction("Relancer l'analyse")
         reanalyze.setEnabled(Path(self.path).is_dir() and not analyzing)
-        reanalyze.triggered.connect(lambda: self.reanalyze_requested.emit(self.path))
+        reanalyze.triggered.connect(lambda: defer(self, lambda: self.reanalyze_requested.emit(self.path)))
         alternate_port = menu.addAction("Relancer sur un autre port")
         alternate_port.setEnabled(active is not None)
         alternate_port.triggered.connect(
-            lambda: self.alternate_port_requested.emit(self.path)
+            lambda: defer(self, lambda: self.alternate_port_requested.emit(self.path))
         )
         menu.addSeparator()
         remove = menu.addAction("Retirer de la bibliothèque")
-        remove.triggered.connect(lambda: self.remove_requested.emit(self.path))
+        remove.triggered.connect(lambda: defer(self, lambda: self.remove_requested.emit(self.path)))
         menu_button.setMenu(menu)
         return menu_button
 
@@ -2247,9 +2258,9 @@ class WorkspaceCard(QFrame):
         menu_button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         menu = QMenu(menu_button)
         edit = menu.addAction("Modifier l'espace")
-        edit.triggered.connect(lambda: self.edit_requested.emit(workspace_id))
+        edit.triggered.connect(lambda: defer(self, lambda: self.edit_requested.emit(workspace_id)))
         remove = menu.addAction("Supprimer l'espace")
-        remove.triggered.connect(lambda: self.delete_requested.emit(workspace_id))
+        remove.triggered.connect(lambda: defer(self, lambda: self.delete_requested.emit(workspace_id)))
         menu_button.setMenu(menu)
         layout.addWidget(menu_button)
 
