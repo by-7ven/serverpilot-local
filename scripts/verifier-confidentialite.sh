@@ -13,6 +13,12 @@
 #   3. messages de commit ;
 #   4. auteurs : seules les adresses @users.noreply.github.com sont acceptées.
 set -u
+# Le hook pre-push reçoit le nom du dépôt distant en premier argument.
+# « prive » est la sauvegarde privée : elle peut contenir l'historique complet.
+if [[ "${1:-}" == "prive" ]]; then
+  echo "Dépôt privé « prive » : pas de vérification."
+  exit 0
+fi
 MOTIFS="${MOTIFS_CONFIDENTIELS:-$HOME/.config/publication-privee/motifs.txt}"
 ROUGE=$'\e[31m'; VERT=$'\e[32m'; JAUNE=$'\e[33m'; FIN=$'\e[0m'
 
