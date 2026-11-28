@@ -960,9 +960,11 @@ class MainWindow(QMainWindow):
         return page
 
     def _install_shortcuts(self) -> None:
-        QShortcut(QKeySequence("Meta+N"), self, activated=self.choose_project)
-        QShortcut(QKeySequence("Meta+R"), self, activated=self._refresh_library)
-        QShortcut(QKeySequence("Meta+K"), self, activated=self.focus_project_search)
+        # Sur macOS, Qt traduit « Ctrl » par la touche Commande (⌘).
+        QShortcut(QKeySequence("Ctrl+N"), self, activated=self.choose_project)
+        QShortcut(QKeySequence("Ctrl+R"), self, activated=self._refresh_library)
+        QShortcut(QKeySequence("Ctrl+K"), self, activated=self.focus_project_search)
+        QShortcut(QKeySequence("Ctrl+,"), self, activated=lambda: self._show_page(5))
         QShortcut(QKeySequence(Qt.Key.Key_Escape), self, activated=self.clear_project_search)
         self.quit_action = QAction("Quitter ServerPilot Local", self)
         self.quit_action.setMenuRole(QAction.MenuRole.QuitRole)

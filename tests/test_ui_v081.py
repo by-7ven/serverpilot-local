@@ -255,8 +255,7 @@ def test_project_center_shows_groups_counts_and_search_shortcut(tmp_path: Path) 
         shortcut.key().toString(QKeySequence.SequenceFormat.PortableText)
         for shortcut in window.findChildren(QShortcut)
     }
-    assert "Meta+K" in shortcuts
-    assert "Ctrl+K" not in shortcuts
+    assert "Ctrl+K" in shortcuts
     window._show_page(3)
     window.focus_project_search()
     application.processEvents()
