@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <defs>
+    <linearGradient id="fond" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1D3B6E"/>
+      <stop offset="0.5" stop-color="#0F2142"/>
+      <stop offset="1" stop-color="#0B5A5E"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="30" height="30" rx="7.5" fill="url(#fond)"/>
+  <rect x="7" y="8" width="18" height="4.4" rx="1.4" fill="#FFFFFF"/>
+  <rect x="7" y="13.8" width="18" height="4.4" rx="1.4" fill="#FFFFFF" fill-opacity="0.9"/>
+  <rect x="7" y="19.6" width="18" height="4.4" rx="1.4" fill="#FFFFFF" fill-opacity="0.9"/>
+  <g fill="#0F2142" fill-opacity="0.85">
+    <rect x="9" y="9.2" width="0.9" height="2" rx="0.45"/>
+    <rect x="10.8" y="9.2" width="0.9" height="2" rx="0.45"/>
+    <rect x="9" y="15" width="0.9" height="2" rx="0.45"/>
+    <rect x="10.8" y="15" width="0.9" height="2" rx="0.45"/>
+    <rect x="9" y="20.8" width="0.9" height="2" rx="0.45"/>
+    <rect x="10.8" y="20.8" width="0.9" height="2" rx="0.45"/>
+  </g>
+  <circle cx="21.8" cy="10.2" r="1.3" fill="#2FD98E"/>
+  <circle cx="21.8" cy="16" r="1.3" fill="#0F2142" fill-opacity="0.35"/>
+  <circle cx="21.8" cy="21.8" r="1.3" fill="#0F2142" fill-opacity="0.35"/>
+</svg>

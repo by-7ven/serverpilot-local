@@ -1,0 +1,23 @@
+.DS_Store
+.pytest_cache/
+__pycache__/
+*.py[cod]
+
+.venv/
+build/
+dist/
+*.egg-info/
+
+.serverpilot/
+*.log
+
+# Local signing and notarization material must never enter Git.
+*.cer
+*.p12
+*.provisionprofile
+AuthKey_*.p8
+notarytool-profile*
+
+
+# Fichiers parasites créés par macOS sur les disques externes
+._*
